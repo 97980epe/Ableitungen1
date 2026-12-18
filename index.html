@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Ableitungen zuordnen</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<style>
+body{font-family:sans-serif;background:#f3f6fa;margin:0;padding:16px;color:#222}
+h1{text-align:center;font-size:1.5em}
+#bar{text-align:center;margin-bottom:12px}
+button{padding:8px 14px;border:0;border-radius:6px;background:#0a6cc4;color:#fff;font-size:1em;cursor:pointer}
+#board{display:flex;gap:24px;max-width:900px;margin:auto;flex-wrap:wrap}
+.col{flex:1;min-width:280px}
+.col h2{font-size:1.1em;text-align:center}
+.card{background:#fff;border:2px solid #cfd8e3;border-radius:8px;padding:10px;margin:8px 0;cursor:pointer;text-align:center;min-height:28px;display:flex;align-items:center;justify-content:center}
+.card:hover{border-color:#0a6cc4}
+.sel{border-color:#0a6cc4;background:#e3f0fc}
+.done{background:#d6f5d6;border-color:#3a9d3a;cursor:default}
+.bad{background:#fcdcdc;border-color:#d33}
+#msg{text-align:center;font-weight:bold;margin:10px;min-height:24px}
+#score{text-align:center;margin:6px}
+</style>
+</head>
+<body>
+<h1>Ableitungen zuordnen</h1>
+<div id="bar"><button onclick="start()">Neu starten</button></div>
+<div id="score"></div>
+<div id="msg"></div>
+<div id="board"><div class="col"><h2>Funktion f(x)</h2><div id="L"></div></div><div class="col"><h2>Ableitung f'(x)</h2><div id="R"></div></div></div>
+<script>
+const P=[
+["f(x)=4x^3","12x^2"],
+["f(x)=-5x^2","-10x"],
+["f(x)=8x","8"],
+["f(x)=\\frac{3}{4}x^{8}","6x^7"],
+["f(x)=\\frac{6}{x}","-\\frac{6}{x^2}"],
+["f(x)=-\\frac{3}{2}x^{-4}","6x^{-5}"],
+["f(x)=\\frac{1}{4}x^{-8}","-2x^{-9}"],
+["f(x)=6\\sqrt{x}","\\frac{3}{\\sqrt{x}}"],
+["f(x)=3x^4+2x^3","12x^3+6x^2"],
+["f(x)=5x^4-2x","20x^3-2"],
+["f(x)=3x^5-4x^2","15x^4-8x"],
+["f(x)=-x^3+4x^2-7","-3x^2+8x"],
+["f(x)=3x^2(x^2-x+2)","12x^3-9x^2+12x"]];
+let sel=null,solved=0,fails=0;
+const k=(t,e)=>katex.render(t,e,{throwOnError:false});
+const msg=t=>document.getElementById("msg").textContent=t;
+function score(){document.getElementById("score").textContent="Richtig: "+solved+" / "+P.length+" | Fehlversuche: "+fails}
+function mk(t,i,s){const d=document.createElement("div");d.className="card";d.dataset.i=i;d.dataset.s=s;k(t,d);d.onclick=()=>click(d);return d}
+function start(){
+sel=null;solved=0;fails=0;msg("");score();
+const L=document.getElementById("L"),R=document.getElementById("R");
+L.innerHTML="";R.innerHTML="";
+P.forEach((p,i)=>L.appendChild(mk(p[0],i,"L")));
+P.map((p,i)=>[Math.random(),i]).sort((a,b)=>a[0]-b[0]).forEach(x=>R.appendChild(mk(P[x[1]][1],x[1],"R")));
+}
+function click(d){
+if(d.classList.contains("done"))return;
+if(d.dataset.s=="L"){
+document.querySelectorAll("#L .sel").forEach(e=>e.classList.remove("sel"));
+sel=d;d.classList.add("sel");return}
+if(!sel){msg("Wähle zuerst eine Funktion.");return}
+if(sel.dataset.i==d.dataset.i){
+sel.classList.remove("sel");sel.classList.add("done");d.classList.add("done");sel=null;solved++;
+msg(solved==P.length?"Geschafft! Alle Paare richtig 🎉":"Richtig!");
+}else{
+fails++;d.classList.add("bad");setTimeout(()=>d.classList.remove("bad"),600);msg("Leider falsch – versuche es nochmal.");
+}
+score();}
+start();
+</script>
+</body>
+</html>
